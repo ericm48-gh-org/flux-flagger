@@ -76,10 +76,11 @@ If you need to uninstall Flagger-LoadTester, use:
 helm -n test uninstall flagger-loadtester 
 ```
 
-9) Clone this repo:
+9) Clone This Repo:
 ```
 git clone https://github.com/ericm48-gh-org/flux-flagger.git
 ```
+Then next steps are from folders in the above repo.
 
 10) Apply the CRD:
 
