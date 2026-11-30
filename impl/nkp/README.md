@@ -76,28 +76,33 @@ If you need to uninstall Flagger-LoadTester, use:
 helm -n test uninstall flagger-loadtester 
 ```
 
-9) Apply the CRD 
+9) Clone this repo:
+```
+git clone https://github.com/ericm48-gh-org/flux-flagger.git
+```
+
+10) Apply the CRD:
 
 from ./flux-flagger/crd:
 ```
 k apply -f ./crd-traefik-ingressroute.yaml
 ```
 
-10) Apply the Webhook 
+11) Apply the Webhook 
 
 from ./flux-flagger/impl/nkp/policies:
 ```
 k apply -f ./network-policy-kommander-flux-allow-webhooks.yaml
 ```
 
-11) Setup spring-cloud-petclinic HPA 
+12) Setup spring-cloud-petclinic HPA 
 
 from ./flux-flagger/impl/nkp/spring-cloud-petclinic:
 ```
 k apply -f ./hpa-spring-cloud-petclinic-service.yaml
 ```
 
-12) Deploy Initial Version of spring-cloud-petclinic 
+13) Deploy Initial Version of spring-cloud-petclinic 
 
 from ./flux-flagger/impl/nkp/spring-cloud-petclinic:
 ```
@@ -106,17 +111,17 @@ k apply -f ./deployment-spring-cloud-petclinic-service.yaml
 
 Once deployment completes, you should see 1 Deployment with 2 replicas.  You can monitor the log files of the pods via K9s.  Again, it takes about 60-65 seconds for the application to startup.
 
-13) Spin up an instance [ pod ] of NetShoot:
+14) Spin up an instance [ pod ] of NetShoot:
 ```
 k run netshoot -it --image=nicolaka/netshoot -- bash # Initial Access
 ```
 
-14) Once netshoot is ready, exec into it:
+15) Once netshoot is ready, exec into it:
 ```
 k exec netshoot -it  -- bash                         # Subsequent Access
 ```
 
-15) Deploy the Canary Blue/Green 
+16) Deploy the Canary Blue/Green 
 
 from ./flux-flagger/impl/nkp/spring-cloud-petclinic:
 ```
@@ -137,22 +142,21 @@ spring-cloud-petclinic-service-canary    ClusterIP   10.102.183.171   <none>    
 spring-cloud-petclinic-service-primary   ClusterIP   10.107.166.185   <none>        8080/TCP   21h
 ```
 
-16) Monitor the Flagger Logs, you should see it pick up the canary for spring-cloud-petclinic:
+17) Monitor the Flagger Logs, you should see it pick up the canary for spring-cloud-petclinic:
 ```
 k -n kommander logs deployment/flagger -f | jq .msg
 ```
 
-17) Monitor K8s Events:
+18) Monitor K8s Events:
 ```
 k get events
 ```
 
-18) Monitor the status of the Canary, wait for it to become ready:
+19) Monitor the status of the Canary, wait for it to become ready:
 ```
 k describe canaries.flagger.app spring-cloud-petclinic-service
 ```
-
-19) From inside netshoot, run curl to check application instances, versions
+20) From inside netshoot, run curl to check application instances, versions
 
 Initial:
 ```
@@ -167,20 +171,20 @@ Primary:
 curl -s http://spring-cloud-petclinic-service-primary.test:8080/actuator/health	| grep applicationVersion		 # Primary Instance
 ```
 
-20) Change the version of spring-cloud-petclinic:
+21) Change the version of spring-cloud-petclinic:
 ```
 k -n test set image deployment/spring-cloud-petclinic-service \
 spring-cloud-petclinic-service=ghcr.io/ericm48-gh-org/spring-cloud-petclinic-service:3.0.18-RELEASE
 ```
 
-21) Monitor the Flagger Logs, you should see it pick up the canary for spring-cloud-petclinic:
+22) Monitor the Flagger Logs, you should see it pick up the canary for spring-cloud-petclinic:
 ```
 k -n kommander logs deployment/flagger -f | jq .msg
 ```
 
 This will take a couple of seconds to get started, especially for the very first time.  You should see where the Canary has detected the image-change, and start the deployment-iterations [ there are 10 ].  
 
-Below is what the flagger log shows for a successful new image deployment:
+Below is what the flagger log shows for a successful new image deployment with 10 iterations. [ Longer Version ]:
 
 ```
 #01 "Starting canary analysis for spring-cloud-petclinic-service.test"
@@ -202,7 +206,7 @@ Below is what the flagger log shows for a successful new image deployment:
 ```
 A couple things to call-out:
 
-* The HPA kicked-in on iteration #9, (line #12).
+* The HPA kicked-in on iteration #9, for cpu-pressure (line #12).
 * Line #14 is where the new image is copied to the primary deployment.
 
 
