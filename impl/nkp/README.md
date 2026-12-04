@@ -19,23 +19,23 @@
 
 ## Steps:
 
-1) Setup kubectl access to mgmt-cluster (example):
+01) Setup kubectl access to mgmt-cluster (example):
 
 ```
 export KUBECONFIG='/home/ubuntu/nkp.conf'
 ```
 
-2) Add Flagger Helm repo:
+02) Add Flagger Helm repo:
 ```
 helm repo add flagger https://flagger.app
 ```
 
-3) Update helm repo:
+03) Update helm repo:
 ```
 helm repo update
 ```
 
-4) Helm install Flagger to `kommander` namespace. [ Yes, it has to be kommander NS to have Prometheus reachable ]:
+04) Helm install Flagger to `kommander` namespace. [ Yes, it has to be kommander NS to have Prometheus reachable ]:
 ```
 helm upgrade -i flagger flagger/flagger \
 --namespace kommander \
@@ -47,24 +47,24 @@ If you need to remove Flagger, use:
 helm -n kommander  uninstall flagger
 ```
 
-5) Verify Flagger started, check logs:
+05) Verify Flagger started, check Flagger logs:
 ```
 k -n kommander logs deploy/flagger -f | jq .msg
 ```
 You should see activity.
 
 
-6) Create the `test` namespace:
+06) Create the `test` namespace:
 ```
 k create ns test
 ```
 
-7) Set the default kubernetes namespace to `test`:
+07) Set the default kubernetes namespace to `test`:
 ```
 kns test
 ```
 
-8) Helm Install the Flagger-LoadTester [ your timeout may vary ]:
+08) Helm Install the Flagger-LoadTester [ your timeout can vary, below is suggested ]:
 ```
 helm upgrade -i flagger-loadtester flagger/loadtester \
 --namespace=test \
@@ -76,11 +76,11 @@ If you need to uninstall Flagger-LoadTester, use:
 helm -n test uninstall flagger-loadtester 
 ```
 
-9) Clone This Repo:
+09) Clone This Repo:
 ```
 git clone https://github.com/ericm48-gh-org/flux-flagger.git
 ```
-Then next steps are from folders in the above repo.
+The next steps below are from folders in the above repo.
 
 10) Apply the CRD:
 
@@ -96,33 +96,33 @@ from ./flux-flagger/impl/nkp/policies:
 k apply -f ./network-policy-kommander-flux-allow-webhooks.yaml
 ```
 
-12) Setup spring-cloud-petclinic HPA 
+12) Deploy the spring-cloud-petclinic HPA 
 
 from ./flux-flagger/impl/nkp/spring-cloud-petclinic:
 ```
 k apply -f ./hpa-spring-cloud-petclinic-service.yaml
 ```
 
-13) Deploy Initial Version of spring-cloud-petclinic 
+13) Deploy the Initial Version of spring-cloud-petclinic 
 
 from ./flux-flagger/impl/nkp/spring-cloud-petclinic:
 ```
 k apply -f ./deployment-spring-cloud-petclinic-service.yaml
 ```
 
-Once deployment completes, you should see 1 Deployment with 2 replicas.  You can monitor the log files of the pods via K9s.  Again, it takes about 60-65 seconds for the application to startup.
+Once the deployment completes, you should see 1 Deployment with 2 Replicas.  You can monitor the log files of the pods via K9s.  Again, it takes about 60-65 seconds for the application to startup, and become ready.
 
-14) Spin up an instance [ pod ] of NetShoot:
+14) Spin up an instance of NetShoot [ pod ]:
 ```
 k run netshoot -it --image=nicolaka/netshoot -- bash # Initial Access
 ```
 
-15) Once netshoot is ready, exec into it:
+15) On subsequent access, netshoot is ready, simply exec into it:
 ```
 k exec netshoot -it  -- bash                         # Subsequent Access
 ```
 
-16) Deploy the Canary Blue/Green 
+16) Deploy the Canary Blue/Green Deployment:
 
 from ./flux-flagger/impl/nkp/spring-cloud-petclinic:
 ```
@@ -134,7 +134,7 @@ Once deployed, you should see 3 services for petclinic + 1 for flagger-loadteste
 k get svc
 ```
 
-Should show something like:
+Should look something like:
 ```
 NAME                                     TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)    AGE
 flagger-loadtester                       ClusterIP   10.110.249.152   <none>        80/TCP     21h
@@ -157,7 +157,8 @@ k get events
 ```
 k describe canaries.flagger.app spring-cloud-petclinic-service
 ```
-20) From inside netshoot, run curl to check application instances, versions
+
+20) Check application instances, versions.  From Netshoot, issue the curl command:
 
 Initial:
 ```
@@ -165,50 +166,126 @@ curl -s http://spring-cloud-petclinic-service.test:8080/actuator/health | grep a
 ```
 Canary:
 ```
-curl -s http://spring-cloud-petclinic-service-canary.test:8080/actuator/health	| grep applicationVersion		 # Canary Instance
+curl -s http://spring-cloud-petclinic-service-canary.test:8080/actuator/health	| grep applicationVersion		                # Canary Instance
 ```
 Primary:
 ```
-curl -s http://spring-cloud-petclinic-service-primary.test:8080/actuator/health	| grep applicationVersion		 # Primary Instance
+curl -s http://spring-cloud-petclinic-service-primary.test:8080/actuator/health	| grep applicationVersion		               # Primary Instance
 ```
 
-21) Change the version of spring-cloud-petclinic:
+
+21) IMPORTANT!!! If you wish to control the deployment, (otherwise AutoDeploy will complete it), Wait for the Canary to become available.  Check the status of the Flagger Deployment gate. From Netshoot, issue the curl command:
+```
+curl -d '{"name": "spring-cloud-petclinic-service", "namespace": "test"}' http://flagger-loadtester.test/gate/check
+```
+Return value will vary depending on the state that it was last left.  If it returns 'Forbidden' the gate was already closed.
+
+22) If the gate was not already Closed, [ meaning you got something OTHER THAN 'Forbidden' in step above) Close the Gate.  From Netshoot, issue the curl command:
+```
+curl -d '{"name": "spring-cloud-petclinic-service", "namespace": "test"}' http://flagger-loadtester.test/gate/close
+```
+
+23) Check the status of the Flagger Deployment gate Again.  Issue the curl command:
+```
+curl -d '{"name": "spring-cloud-petclinic-service", "namespace": "test"}' http://flagger-loadtester.test/gate/check
+```
+This time you should get 'Forbidden'.  
+
+
+24) Trigger a New Deployment.  Change the version of spring-cloud-petclinic image:
 ```
 k -n test set image deployment/spring-cloud-petclinic-service \
 spring-cloud-petclinic-service=ghcr.io/ericm48-gh-org/spring-cloud-petclinic-service:3.0.18-RELEASE
 ```
 
-22) Monitor the Flagger Logs, you should see it pick up the canary for spring-cloud-petclinic:
+25) Monitor the Flagger Logs, you should see it pick up the canary for spring-cloud-petclinic:
 ```
 k -n kommander logs deployment/flagger -f | jq .msg
 ```
 
-This will take a couple of seconds to get started, especially for the very first time.  You should see where the Canary has detected the image-change, and start the deployment-iterations [ there are 10 ].  
+This can take a few seconds [ 15-30 ] to get started, especially for the very first time.  You should see where the Canary has detected the image-change, and start the deployment-iterations [ The below run was configured for 10, the default is 3 ].  
 
+26) Monitor the Flagger Log.  
 Below is what the flagger log shows for a successful new image deployment with 10 iterations. [ Longer Version ]:
 
 ```
-#01 "Starting canary analysis for spring-cloud-petclinic-service.test"
-#02 "Pre-rollout check smoke-test passed"
-#03 "Advance spring-cloud-petclinic-service.test canary iteration 1/10"
-#04 "Advance spring-cloud-petclinic-service.test canary iteration 2/10"
-#05 "Advance spring-cloud-petclinic-service.test canary iteration 3/10"
-#06 "Advance spring-cloud-petclinic-service.test canary iteration 4/10"
-#07 "Advance spring-cloud-petclinic-service.test canary iteration 5/10"
-#08 "Advance spring-cloud-petclinic-service.test canary iteration 6/10"
-#09 "Advance spring-cloud-petclinic-service.test canary iteration 7/10"
-#10 "Advance spring-cloud-petclinic-service.test canary iteration 8/10"
-#11 "Advance spring-cloud-petclinic-service.test canary iteration 9/10"
-#12 "canary deployment spring-cloud-petclinic-service.test not ready: waiting for rollout to finish: 3 of 4 (readyThreshold 100%) updated replicas are available"
-#13 "Advance spring-cloud-petclinic-service.test canary iteration 10/10"
-#14 "Copying spring-cloud-petclinic-service.test template spec to spring-cloud-petclinic-service-primary.test"
-#15 "HorizontalPodAutoscaler v2 spring-cloud-petclinic-service-primary.test updated"
-#16 "Promotion completed! Scaling down spring-cloud-petclinic-service.test"
+Line  Message
+===============================================================================
+#01   "Starting canary analysis for spring-cloud-petclinic-service.test"
+#02   "Pre-rollout check smoke-test passed"
+#03   "Advance spring-cloud-petclinic-service.test canary iteration 1/10"
+#04   "Advance spring-cloud-petclinic-service.test canary iteration 2/10"
+#05   "Advance spring-cloud-petclinic-service.test canary iteration 3/10"
+#06   "Advance spring-cloud-petclinic-service.test canary iteration 4/10"
+#07   "Advance spring-cloud-petclinic-service.test canary iteration 5/10"
+#08   "Advance spring-cloud-petclinic-service.test canary iteration 6/10"
+#09   "Advance spring-cloud-petclinic-service.test canary iteration 7/10"
+#10   "Advance spring-cloud-petclinic-service.test canary iteration 8/10"
+#11   "Advance spring-cloud-petclinic-service.test canary iteration 9/10"
+#12   "canary deployment spring-cloud-petclinic-service.test not ready: waiting for rollout to finish: 3 of 4 (readyThreshold 100%) updated replicas are available"
+#13   "Advance spring-cloud-petclinic-service.test canary iteration 10/10"
+#14   "HorizontalPodAutoscaler v2 spring-cloud-petclinic-service-primary.test updated"
+#15   "Waiting for Approval"
 ```
+
+27) Once you see the message that the deployment is 'Waiting For 
+Approval', Open the gate.  From Netshoot, issue the curl command:
+```curl -d '{"name": "spring-cloud-petclinic-service", "namespace": "test"}' http://flagger-loadtester.test/gate/open
+```
+
+28) Check the status of the Flagger Deployment Gate Again.  From Netshoot, issue the curl command:
+```
+curl -d '{"name": "spring-cloud-petclinic-service", "namespace": "test"}' http://flagger-loadtester.test/gate/check
+```
+Depending on the timing of the Deployment, you may see either "Approved" or "OK".  Auto-Approval is set to True, so sometimes it will auto-approve before you can Approve it.
+
+29) Regardless of the status above, Approve the Gate.  From Netshoot, issue the curl command:
+```
+curl -d '{"name": "spring-cloud-petclinic-service", "namespace": "test"}' http://flagger-loadtester.test/gate/approve
+```
+
+30) Check the status of the Flagger Deployment Gate Again.  From Netshoot, issue the curl command:
+```
+curl -d '{"name": "spring-cloud-petclinic-service", "namespace": "test"}' http://flagger-loadtester.test/gate/check
+```
+This time you should see "Approved".
+
+31) Monitor the Flagger Logs, and the deployments.   In a few seconds, [ 15 -30 ], You should see something like:
+```
+Line  Message
+===============================================================================
+#16   "Approval Received"
+#17   "Copying spring-cloud-petclinic-service.test template spec to spring-cloud-petclinic-service-primary.test"
+#18   "Promotion completed! Scaling down spring-cloud-petclinic-service.test"
+```
+
+32) If you wish to do a subsequent deployment, that YOU CONTROL ( ie Not Auto-Approved), You must first Close the Gate.  From Netshoot issue the curl command:
+```
+curl -d '{"name": "spring-cloud-petclinic-service", "namespace": "test"}' http://flagger-loadtester.test/gate/close
+```
+
+33) Verify the Gate is Closed.  From Netshoot, issue the curl command:
+```
+curl -d '{"name": "spring-cloud-petclinic-service", "namespace": "test"}' http://flagger-loadtester.test/gate/check
+```
+
+You should see 'Forbidden'.  
+
+34) If you see 'Forbidden', the gate is closed, and you are ready to perform a subsequent deployment starting at Step #24 above.  Do this by changing the image version again, and repeating the steps following it.
+
+
 A couple things to call-out:
 
-* The HPA kicked-in on iteration #9, for cpu-pressure (line #12).
-* Line #14 is where the new image is copied to the primary deployment.
+Flagger-API Return Status:
+* The Flagger-API return status' are not consistent.  For some you will receive a 200-OK, some you will receive a message like 'Approved' or 'Forbidden'.  Others you will simply receive nothing.  That is why there are a lot of checking/double-checking the status of the gate to control the deployments.
+
+From log-entries:
+
+* Line #12, #14: The HPA kicked-in on iteration #9, for cpu-pressure.
+* Line #15: Deployment is waiting on Approval.
+* Line #16: Approval is Received.
+* Line #17: New Deployment is Copied over to Primary Instance.
+* Line #18: New Deployment is COMPLETED, main instanced scaled to Zero.
 
 
 ## Clean-Up:
