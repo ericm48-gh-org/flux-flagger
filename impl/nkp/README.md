@@ -16,6 +16,7 @@
 8) Some commands & paths below will vary based off of your implementation.  Below are mine based off of an NKP-v2.18.1 implementation.
 9) When petclinic is deployed it takes approximately 60-65 seconds for the application to start.  The default deployment consists of 2 replicas.
 
+Below are steps to setup a Flagger Deployment on the NKP-Managment Cluster.  This deployment configuration is setup by default to have Auto-Approve On, and will proceed with the deployment without a Human-in-the-Loop.  There are steps in this flow to make the Deployment-Approval Manual by intercepting the Approval-Gate.
 
 ## Steps:
 
@@ -225,11 +226,12 @@ Line  Message
 #12   "canary deployment spring-cloud-petclinic-service.test not ready: waiting for rollout to finish: 3 of 4 (readyThreshold 100%) updated replicas are available"
 #13   "Advance spring-cloud-petclinic-service.test canary iteration 10/10"
 #14   "HorizontalPodAutoscaler v2 spring-cloud-petclinic-service-primary.test updated"
-#15   "Waiting for Approval"
+#15   "Halt spring-cloud-petclinic-service.test advancement waiting for promotion approval manual-gate-4-prod"
 ```
 
-27) Once you see the message that the deployment is 'Waiting For 
-Approval', Open the gate.  From Netshoot, issue the curl command:
+27) Once you see the message that the deployment is waiting for approval (#15 Above).  Looks something like:
+'Halt spring-cloud-petclinic-service.test advancement waiting for promotion approval manual-gate-4-prod',
+Open the gate.  From Netshoot, issue the curl command:
 
 ```
 curl -d '{"name": "spring-cloud-petclinic-service", "namespace": "test"}' http://flagger-loadtester.test/gate/open
@@ -254,9 +256,10 @@ This time you should see "Approved".
 
 31) Monitor the Flagger Logs, and the deployments.   In a few seconds, [ 15 -30 ], You should see something like:
 ```
+
 Line  Message
 ===============================================================================
-#16   "Approval Received"
+#16   "Confirm-promotion check manual-gate-4-prod passed"
 #17   "Copying spring-cloud-petclinic-service.test template spec to spring-cloud-petclinic-service-primary.test"
 #18   "Promotion completed! Scaling down spring-cloud-petclinic-service.test"
 ```
