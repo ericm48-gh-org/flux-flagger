@@ -231,7 +231,8 @@ Line  Message
 27) Once you see the message that the deployment is 'Waiting For 
 Approval', Open the gate.  From Netshoot, issue the curl command:
 
-```curl -d '{"name": "spring-cloud-petclinic-service", "namespace": "test"}' http://flagger-loadtester.test/gate/open
+```
+curl -d '{"name": "spring-cloud-petclinic-service", "namespace": "test"}' http://flagger-loadtester.test/gate/open
 ```
 
 28) Check the status of the Flagger Deployment Gate Again.  From Netshoot, issue the curl command:
