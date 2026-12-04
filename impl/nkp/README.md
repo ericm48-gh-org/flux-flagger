@@ -96,7 +96,7 @@ from ./flux-flagger/impl/nkp/policies:
 k apply -f ./network-policy-kommander-flux-allow-webhooks.yaml
 ```
 
-12) Deploy the spring-cloud-petclinic HPA 
+12) Apply the HPA for spring-cloud-petclinic:
 
 from ./flux-flagger/impl/nkp/spring-cloud-petclinic:
 ```
