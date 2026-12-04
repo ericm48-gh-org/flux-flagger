@@ -89,7 +89,7 @@ from ./flux-flagger/crd:
 k apply -f ./crd-traefik-ingressroute.yaml
 ```
 
-11) Apply the Webhook 
+11) Apply the Webhook: 
 
 from ./flux-flagger/impl/nkp/policies:
 ```
