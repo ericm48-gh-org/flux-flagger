@@ -103,7 +103,7 @@ from ./flux-flagger/impl/nkp/spring-cloud-petclinic:
 k apply -f ./hpa-spring-cloud-petclinic-service.yaml
 ```
 
-13) Deploy the Initial Version of spring-cloud-petclinic 
+13) Deploy the Initial Version of spring-cloud-petclinic: 
 
 from ./flux-flagger/impl/nkp/spring-cloud-petclinic:
 ```
@@ -178,14 +178,14 @@ curl -s http://spring-cloud-petclinic-service-primary.test:8080/actuator/health	
 ```
 curl -d '{"name": "spring-cloud-petclinic-service", "namespace": "test"}' http://flagger-loadtester.test/gate/check
 ```
-Return value will vary depending on the state that it was last left.  If it returns 'Forbidden' the gate was already closed.
+The return value will vary depending on the state that it was last left.  If it returns 'Forbidden' the gate was already closed.
 
 22) If the gate was not already Closed, [ meaning you got something OTHER THAN 'Forbidden' in step above) Close the Gate.  From Netshoot, issue the curl command:
 ```
 curl -d '{"name": "spring-cloud-petclinic-service", "namespace": "test"}' http://flagger-loadtester.test/gate/close
 ```
 
-23) Check the status of the Flagger Deployment gate Again.  Issue the curl command:
+23) Check the status of the Flagger Deployment gate Again. From Netshoot, issue the curl command:
 ```
 curl -d '{"name": "spring-cloud-petclinic-service", "namespace": "test"}' http://flagger-loadtester.test/gate/check
 ```
@@ -230,6 +230,7 @@ Line  Message
 
 27) Once you see the message that the deployment is 'Waiting For 
 Approval', Open the gate.  From Netshoot, issue the curl command:
+
 ```curl -d '{"name": "spring-cloud-petclinic-service", "namespace": "test"}' http://flagger-loadtester.test/gate/open
 ```
 
