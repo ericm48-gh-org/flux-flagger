@@ -185,9 +185,9 @@ setup_k8s() {
 
 	access_mgmt_cluster
 	
-	#add_repo_install_flagger
-	#add_gitrepo	
-	#setup_k8s
+	add_repo_install_flagger
+	add_gitrepo	
+	setup_k8s
 
 
 
