@@ -81,8 +81,14 @@ access_mgmt_cluster() {
 	   exit 2
 	fi
 
+	echo " "
+	echo "Using KubeConfig: $targetMCKC"	
+	echo " "
+
 	export KUBECONFIG="$targetMCKC"
 	
+	kubectl get nodes	
+		
 }
 
 add_repo_install_flagger() {
@@ -177,13 +183,10 @@ setup_k8s() {
 
 	access_mgmt_cluster
 	
-	exit 88
-	
-	add_repo_install_flagger
-	add_gitrepo	
-	setup_k8s
+	#add_repo_install_flagger
+	#add_gitrepo	
+	#setup_k8s
 
-	exit 0
 
 
 
