@@ -137,11 +137,11 @@ setup_k8s() {
 	kubectl apply -f ./hpa-spring-cloud-petclinic-service.yaml
 
 	# Deploy Petclinic -Initial  Recall no LB-Service.. && flagger has :8080
-	cd /dev2/eric/master/flux-flagger/projects/nkp/spring-cloud-petclinic
+	cd /dev2/eric/master/flux-flagger/impl/nkp/spring-cloud-petclinic
 	kubectl apply -f deployment-spring-cloud-petclinic-service.yaml
 
 	# Deploy Canary
-	cd /dev2/eric/master/flux-flagger/projects/nkp/spring-cloud-petclinic
+	cd /dev2/eric/master/flux-flagger/impl/nkp/spring-cloud-petclinic
 	
 	kubectl apply -f canary-spring-cloud-petclinic-service-bg.yaml
 
