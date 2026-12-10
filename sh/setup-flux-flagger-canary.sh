@@ -13,7 +13,7 @@ usage(){
    			echo " -H/-h				-Display this help message."
    			echo " "
    			echo " Example: "
-   			echo " . ./$0 -mc /home/ubuntu/nkp.conf"
+   			echo " . $0 -mc /home/ubuntu/nkp.conf"
    			echo " "   			
 	exit 1
 }
