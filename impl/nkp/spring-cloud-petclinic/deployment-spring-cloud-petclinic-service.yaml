@@ -13,7 +13,7 @@ spec:
   revisionHistoryLimit: 5
   selector:
     matchLabels:
-      app: spring-cloud-petclinic-service-dep
+      app: spring-cloud-petclinic-service
   strategy:
     rollingUpdate:
       maxSurge: 25%
