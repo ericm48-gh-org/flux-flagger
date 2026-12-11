@@ -3,9 +3,9 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: spring-cloud-petclinic-service
+  name: spring-cloud-petclinic-service-dep
   labels:
-    app: spring-cloud-petclinic-service
+    app: spring-cloud-petclinic-service-dep
 spec:
   minReadySeconds: 5
   progressDeadlineSeconds: 60
@@ -13,7 +13,7 @@ spec:
   revisionHistoryLimit: 5
   selector:
     matchLabels:
-      app: spring-cloud-petclinic-service
+      app: spring-cloud-petclinic-service-cont
   strategy:
     rollingUpdate:
       maxSurge: 25%
@@ -23,14 +23,14 @@ spec:
   template:
     metadata:
       labels:
-        name: spring-cloud-petclinic-service
-        app: spring-cloud-petclinic-service   
+        name: spring-cloud-petclinic-service-cont
+        app: spring-cloud-petclinic-service-cont
     spec:
       securityContext:
         fsGroup: 1000
 
       containers:
-      - name: spring-cloud-petclinic-service
+      - name: spring-cloud-petclinic-service-cont
         image: ghcr.io/ericm48-gh-org/spring-cloud-petclinic-service:3.0.16-RELEASE
         imagePullPolicy: Always
         resources:
