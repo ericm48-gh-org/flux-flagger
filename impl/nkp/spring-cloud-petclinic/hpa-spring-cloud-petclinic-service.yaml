@@ -3,7 +3,6 @@ apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
   name: spring-cloud-petclinic-service
-  namespace: test
 spec:
   maxReplicas: 4
   metrics:
