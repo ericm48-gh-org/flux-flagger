@@ -3,9 +3,9 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: spring-cloud-petclinic-service-dep
+  name: spring-cloud-petclinic-service
   labels:
-    app: spring-cloud-petclinic-service-dep
+    app: spring-cloud-petclinic-service
 spec:
   minReadySeconds: 5
   progressDeadlineSeconds: 60
