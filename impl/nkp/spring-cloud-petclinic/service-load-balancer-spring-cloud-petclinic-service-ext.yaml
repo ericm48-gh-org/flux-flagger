@@ -6,7 +6,7 @@ metadata:
   annotations:
         prometheus.io/scrape: 'true'
   labels:
-    name: spring-cloud-petclinic-service
+    name: spring-cloud-petclinic-service-ext
 spec:
   type: LoadBalancer
   ports:
